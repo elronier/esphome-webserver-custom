@@ -63,6 +63,9 @@ interface entityConfig {
   // Infrared specific
   supports_transmitter?: boolean;
   supports_receiver?: boolean;
+  // cover specific
+  position?: number;
+  current_operation?: string;
 }
 
 interface groupConfig {
@@ -861,14 +864,137 @@ class ActionRenderer {
     ]);
   }
 
-  render_cover() {
-    if (!this.entity) return;
-    return this._stateButtons(this.entity, [
+
+  
+render_cover() {
+  if (!this.entity) return;
+
+  const entity = this.entity;
+  const position = entity.position;
+
+  const assumed = entity.assumed_state === true;
+
+  const moving =
+    entity.current_operation === "OPENING" ||
+    entity.current_operation === "CLOSING";
+
+  // Covers without position support
+  if (position === undefined) {
+    return this._stateButtons(entity, [
       ["↑", "open", "OPEN"],
       ["☐", "stop"],
       ["↓", "close", "CLOSED"],
     ]);
   }
+
+  const validPosition =
+    typeof position === "number" &&
+    Number.isFinite(position) &&
+    position >= 0 &&
+    position <= 1;
+
+  const percent = validPosition
+    ? Math.round((1 - position) * 100)
+    : 0;
+
+  // Disable buttons only at confirmed end positions
+  const fullyOpen =
+    !assumed && !moving &&
+    validPosition && position === 1;
+
+  const fullyClosed =
+    !assumed && !moving &&
+    validPosition && position === 0;
+
+  return html`
+    <div style="
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    ">
+
+      ${validPosition ? html`
+        <esp-range-slider
+          name="${entity.unique_id}"
+          min="0"
+          max="100"
+          step="1"
+          .value=${percent}
+          @state=${(e: CustomEvent) => {
+            const raw = e.detail?.state;
+            if (raw === undefined ||
+                raw === null ||
+                raw === "") return;
+
+            const value = Number(raw);
+
+            if (
+              Number.isFinite(value) &&
+              value >= 0 &&
+              value <= 100
+            ) {
+              this.actioner?.restAction(
+                entity,
+                `set?position=${1 - value / 100}`
+              );
+            }
+          }}
+        ></esp-range-slider>
+
+        <div style="
+          text-align: center;
+          font-size: 0.85em;
+        ">
+          ${percent} %
+        </div>
+      ` : nothing}
+
+
+<div class="cover-buttons">
+
+  <button
+    class="cover-btn"
+    ?disabled=${fullyOpen}
+    @click=${() => this.actioner?.restAction(entity, "open")}
+    title="Rollladen öffnen"
+  >
+    <svg viewBox="0 0 24 24">
+      <path d="M12 19V5M5 12l7-7 7 7"/>
+    </svg>
+    <span>Öffnen</span>
+  </button>
+
+  <button
+    class="cover-btn"
+    @click=${() => this.actioner?.restAction(entity, "stop")}
+    title="Rollladen stoppen"
+  >
+    <svg viewBox="0 0 24 24">
+      <rect x="6" y="6" width="12" height="12" rx="1"/>
+    </svg>
+    <span>Stopp</span>
+  </button>
+
+  <button
+    class="cover-btn"
+    ?disabled=${fullyClosed}
+    @click=${() => this.actioner?.restAction(entity, "close")}
+    title="Rollladen schließen"
+  >
+    <svg viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12l7 7 7-7"/>
+    </svg>
+    <span>Schließen</span>
+  </button>
+
+</div>
+
+
+    </div>
+  `;
+}
+
 
   render_button() {
     if (!this.entity) return;

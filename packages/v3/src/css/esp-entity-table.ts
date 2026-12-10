@@ -88,4 +88,93 @@ export default css`
   input[type="color"]::-webkit-color-swatch-wrapper {
     padding: 0 !important;
   }
+
+/* Cover control buttons */
+
+.cover-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  margin: 8px 0;
+}
+
+.cover-buttons .cover-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  min-width: 0;
+  min-height: 60px;
+  margin: 0;
+  padding: 10px 4px;
+
+  background: rgba(127, 127, 127, 0.08);
+  border: 1px solid rgba(127, 127, 127, 0.4);
+  border-radius: 12px;
+
+  color: var(--primary-color, #03a9f4);
+  cursor: pointer;
+
+  text-transform: none;
+  letter-spacing: normal;
+  transition: all 150ms ease;
+}
+
+.cover-btn svg {
+  width: 24px;
+  height: 24px;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cover-btn span {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--primary-text-color, inherit);
+}
+
+.cover-buttons .cover-btn:hover:not(:disabled) {
+  background: rgba(3, 169, 244, 0.12);
+  border-color: #03a9f4;
+}
+
+.cover-buttons .cover-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.cover-buttons .cover-btn:disabled {
+  background: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.6);
+  color: #22c55e;
+  cursor: default;
+}
+
+.cover-buttons .cover-btn:focus-visible {
+  outline: 2px solid #03a9f4;
+  outline-offset: 2px;
+}
+
+/* Compact layout on smartphones */
+
+@media (max-width: 600px) {
+  .cover-buttons {
+    gap: 4px;
+  }
+
+  .cover-buttons .cover-btn {
+    min-height: 48px;
+    padding: 8px 2px;
+  }
+
+  .cover-btn span {
+    display: none;
+  }
+}
 `;
